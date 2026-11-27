@@ -1,4 +1,5 @@
 import { NSAttributedString } from "node-typedstream";
+import type { SavedAttachment } from "@server/databases/server/entity/SavedMessage";
 
 export type ServerMetadataResponse = {
     computer_id: string;
@@ -75,6 +76,18 @@ export type MessageResponse = {
     didNotifyRecipient?: boolean;
     shareStatus?: number | null;
     shareDirection?: number | null;
+    // Only on a message that has been unsent, when the server kept a copy of it beforehand (SavedMessageService)
+    unsentContent?: UnsentContentResponse | null;
+};
+
+export type UnsentContentResponse = {
+    text: string | null;
+    subject: string | null;
+    // Same shape as MessageResponse.attributedBody; left out when the request doesn't parse attributed bodies
+    attributedBody?: NodeJS.Dict<any>[] | null;
+    // What the attachments were; the files themselves aren't kept
+    attachments: SavedAttachment[] | null;
+    savedAt: number;
 };
 
 export type HandleResponse = {

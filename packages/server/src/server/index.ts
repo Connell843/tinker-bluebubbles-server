@@ -31,7 +31,8 @@ import {
     WebhookService,
     ScheduledMessagesService,
     OauthService,
-    ZrokService
+    ZrokService,
+    SavedMessageService
 } from "@server/services";
 import { EventCache } from "@server/eventCache";
 import { runTerminalScript, openSystemPreferences, startMessages } from "@server/api/apple/scripts";
@@ -137,6 +138,8 @@ class BlueBubblesServer extends EventEmitter {
 
     scheduledMessages: ScheduledMessagesService;
 
+    savedMessages: SavedMessageService;
+
     messageManager: OutgoingMessageManager;
 
     queue: QueueService;
@@ -233,6 +236,7 @@ class BlueBubblesServer extends EventEmitter {
         this.messageManager = null;
         this.webhookService = null;
         this.scheduledMessages = null;
+        this.savedMessages = null;
         this.oauthService = null;
         this.iMessageListener = null;
 
@@ -497,6 +501,13 @@ class BlueBubblesServer extends EventEmitter {
         } catch (ex: any) {
             this.logger.error(`Failed to start Scheduled Message service! ${ex?.message ?? String(ex)}}`);
         }
+
+        try {
+            this.logger.info("Initializing Saved Message Service...");
+            this.savedMessages = new SavedMessageService();
+        } catch (ex: any) {
+            this.logger.error(`Failed to start Saved Message service! ${ex?.message ?? String(ex)}}`);
+        }
     }
 
     /**
@@ -537,6 +548,13 @@ class BlueBubblesServer extends EventEmitter {
             await this.scheduledMessages.start();
         } catch (ex: any) {
             this.logger.error(`Failed to start Scheduled Messages service! ${ex?.message ?? String(ex)}}`);
+        }
+
+        try {
+            this.logger.info("Starting Saved Message service...");
+            await this.savedMessages?.start();
+        } catch (ex: any) {
+            this.logger.error(`Failed to start Saved Message service! ${ex?.message ?? String(ex)}}`);
         }
 
         const privateApiEnabled = this.repo.getConfig("enable_private_api") as boolean;
@@ -604,6 +622,12 @@ class BlueBubblesServer extends EventEmitter {
             this.scheduledMessages?.stop();
         } catch (ex: any) {
             this.logger.error(`Failed to stop Scheduled Messages service! ${ex?.message ?? ex}`);
+        }
+
+        try {
+            this.savedMessages?.stop();
+        } catch (ex: any) {
+            this.logger.error(`Failed to stop Saved Message service! ${ex?.message ?? ex}`);
         }
 
         this.logger.info("Finished stopping services...");
@@ -983,6 +1007,11 @@ class BlueBubblesServer extends EventEmitter {
             await this.restartProxyServices();
             if (this.httpService) await this.httpService.restart(true);
             proxiesRestarted = true;
+        }
+
+        // Turning off saved copies of unsent messages deletes the ones already kept
+        if (prevConfig.save_unsent_messages && !nextConfig.save_unsent_messages) {
+            await this.savedMessages?.clear();
         }
 
         // Start the oauth service if the user resets the tutorial

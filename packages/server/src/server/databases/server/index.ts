@@ -4,10 +4,21 @@ import { EventEmitter } from "events";
 import { DataSource } from "typeorm";
 import { Server } from "@server";
 import { isEmpty, isNotEmpty } from "@server/helpers/utils";
-import { Config, Alert, Device, Queue, Webhook, Contact, ContactAddress, ScheduledMessage } from "./entity";
+import {
+    Config,
+    Alert,
+    Device,
+    Queue,
+    Webhook,
+    Contact,
+    ContactAddress,
+    ScheduledMessage,
+    SavedMessage
+} from "./entity";
 import { DEFAULT_DB_ITEMS } from "./constants";
 import { ContactTables1654432080899 } from "./migrations/1654432080899-ContactTables";
 import { ScheduledMessageTable1665083072000 } from "./migrations/1665083072000-ScheduledMessageTable";
+import { SavedMessageTable1795746925407 } from "./migrations/1795746925407-SavedMessageTable";
 
 export type ServerConfig = { [key: string]: Date | string | boolean | number };
 export type ServerConfigChange = { prevConfig: ServerConfig; nextConfig: ServerConfig };
@@ -43,8 +54,12 @@ export class ServerRepository extends EventEmitter {
             name: "config",
             type: "better-sqlite3",
             database: dbPath,
-            entities: [Config, Alert, Device, Queue, Webhook, Contact, ContactAddress, ScheduledMessage],
-            migrations: [ContactTables1654432080899, ScheduledMessageTable1665083072000],
+            entities: [Config, Alert, Device, Queue, Webhook, Contact, ContactAddress, ScheduledMessage, SavedMessage],
+            migrations: [
+                ContactTables1654432080899,
+                ScheduledMessageTable1665083072000,
+                SavedMessageTable1795746925407
+            ],
             migrationsRun: !shouldSync,
             migrationsTableName: "migrations",
             synchronize: shouldSync
@@ -112,6 +127,13 @@ export class ServerRepository extends EventEmitter {
      */
     scheduledMessages() {
         return this.db.getRepository(ScheduledMessage);
+    }
+
+    /**
+     * Get the saved message copies repo (content kept so unsent messages can still be read)
+     */
+    savedMessages() {
+        return this.db.getRepository(SavedMessage);
     }
 
     private async loadConfig() {

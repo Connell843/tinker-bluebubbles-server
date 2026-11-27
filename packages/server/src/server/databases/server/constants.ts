@@ -56,4 +56,7 @@ export const DEFAULT_DB_ITEMS: { [key: string]: () => any } = {
     landing_page_path: () => "",
     open_findmy_on_startup: () => 1,
     auto_lock_mac: () => 0,
+    // Keep a copy of each message so it can still be read after it is unsent (SavedMessageService)
+    save_unsent_messages: () => 1,
+    saved_unsent_days: () => 30,
 };
