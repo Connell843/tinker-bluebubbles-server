@@ -1,11 +1,12 @@
 /* eslint-disable prefer-const */
 import { RouterContext } from "koa-router";
 import { Next } from "koa";
+import fs from "fs";
 import type { File } from "formidable";
 
 import { Server } from "@server";
 import { FileSystem } from "@server/fileSystem";
-import { isEmpty, isNotEmpty } from "@server/helpers/utils";
+import { isEmpty, isNotEmpty, isTruthyBool } from "@server/helpers/utils";
 import { Message } from "@server/databases/imessage/entity/Message";
 import { MessageInterface } from "@server/api/interfaces/messageInterface";
 import { MessagePromiseRejection } from "@server/managers/outgoingMessageManager/messagePromise";
@@ -704,8 +705,26 @@ export class MessageRouter {
         const saved = await Server().savedMessages?.getSavedAttachment(messageGuid, attachmentGuid);
         if (!saved) throw new NotFound({ error: "No kept copy of this attachment!" });
 
-        ctx.response.set("Content-Disposition", `inline; filename="${saved.name.replace(/["\\\r\n]/g, "_")}"`);
-        return new FileStream(ctx, saved.path, saved.mimeType).send();
+        // HEIC, HEIF and TIFF photos are sent as JPEG, as the attachment download does, unless the original is asked
+        // for: clients (Android especially) often can't show them. The conversion is kept next to the file.
+        let filePath = saved.path;
+        let mimeType = saved.mimeType;
+        let name = saved.name;
+        const { original } = ctx.request.query;
+        if (!isTruthyBool(original as string) && /^image\/(heic|heif|tiff)/i.test(mimeType)) {
+            const jpeg = `${saved.path}.jpeg`;
+            try {
+                if (!fs.existsSync(jpeg)) await FileSystem.convertToJpg(saved.path, jpeg);
+                filePath = jpeg;
+                mimeType = "image/jpeg";
+                name = `${name.replace(/\.[^.]+$/, "")}.jpeg`;
+            } catch (ex: any) {
+                Server().log(`Failed to convert a kept attachment to JPEG: ${ex?.message ?? String(ex)}`, "debug");
+            }
+        }
+
+        ctx.response.set("Content-Disposition", `inline; filename="${name.replace(/["\\\r\n]/g, "_")}"`);
+        return new FileStream(ctx, filePath, mimeType).send();
     }
 
     static async notify(ctx: RouterContext, _: Next) {
