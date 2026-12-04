@@ -71,6 +71,7 @@ import { IMessageCache } from "./databases/imessage/pollers";
 import { MessagePoller } from "./databases/imessage/pollers/MessagePoller";
 import { obfuscatedHandle } from "./utils/StringUtils";
 import { AutoStartMethods } from "./databases/server/constants";
+import { isBeta } from "./edition";
 import { MacOsInterface } from "./api/interfaces/macosInterface";
 
 const findProcess = require("find-process");
@@ -697,7 +698,8 @@ class BlueBubblesServer extends EventEmitter {
             this.logger.info("Initializing Update Service..");
             this.updater = new UpdateService(this.window);
 
-            const check = Server().repo.getConfig("check_for_updates") as boolean;
+            // The beta edition is built from this fork; official releases would replace it, so it never offers them
+            const check = !isBeta && (Server().repo.getConfig("check_for_updates") as boolean);
             if (check) {
                 this.updater?.start();
                 this.updater?.checkForUpdate();

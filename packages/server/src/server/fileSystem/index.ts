@@ -29,12 +29,13 @@ import {
     ImageMetadataKeys
 } from "./types";
 import { uuidv4 } from "@firebase/util";
+import { applyUserDataPath, bundleId, configFileName, launchAgentLabel } from "@server/edition";
 
 const FindProcess = require("find-process");
 const { rimrafSync } = require("rimraf");
 
-// Patch in original user data directory
-app.setPath("userData", app.getPath("userData").replace("@bluebubbles/server", "bluebubbles-server"));
+// Patch in original user data directory (the beta edition gets its own)
+applyUserDataPath(app);
 
 // Directory modifiers based on the environment
 let subdir = "";
@@ -57,7 +58,7 @@ export const userHomeDir = () => {
 export class FileSystem {
     public static baseDir = path.join(app.getPath("userData"), subdir);
 
-    public static cfgFile = path.join(userHomeDir(), "bluebubbles.yml");
+    public static cfgFile = path.join(userHomeDir(), configFileName);
 
     public static attachmentsDir = path.join(FileSystem.baseDir, "Attachments");
 
@@ -728,10 +729,10 @@ export class FileSystem {
     <dict>
         <key>AssociatedBundleIdentifiers</key>
         <array>
-            <string>com.BlueBubbles.BlueBubbles-Server</string>
+            <string>${bundleId}</string>
         </array>
         <key>Label</key>
-        <string>com.bluebubbles.server</string>
+        <string>${launchAgentLabel}</string>
         <key>Program</key>
         <string>${appPath}</string>
         <key>RunAtLoad</key>
@@ -746,7 +747,7 @@ export class FileSystem {
     </dict>
 </plist>`;
 
-        const plistName = "com.bluebubbles.server";
+        const plistName = launchAgentLabel;
         const filePath = path.join(userHomeDir(), "Library", "LaunchAgents", `${plistName}.plist`);
         if (!fs.existsSync(filePath)) {
             fs.writeFileSync(filePath, plist);
@@ -768,7 +769,7 @@ export class FileSystem {
     }
 
     static async removeLaunchAgent(): Promise<void> {
-        const plistName = "com.bluebubbles.server";
+        const plistName = launchAgentLabel;
         const filePath = path.join(userHomeDir(), "Library", "LaunchAgents", `${plistName}.plist`);
 
         // Disable should stop the service from starting on boot

@@ -5,6 +5,7 @@ import { SERVER_UPDATE } from "@server/events";
 import { ScheduledService } from "@server/lib/ScheduledService";
 import { Loggable } from "@server/lib/logging/Loggable";
 import axios, { AxiosResponse } from "axios";
+import { isBeta } from "@server/edition";
 
 export class UpdateService extends Loggable {
     tag = "UpdateService";
@@ -52,6 +53,21 @@ export class UpdateService extends Loggable {
     }
 
     async checkForUpdate({ showNoUpdateDialog = false, showUpdateDialog = true } = {}): Promise<boolean> {
+        // Every way to install an update (tray, UI, API) checks here first. The beta edition is built from this fork,
+        // and an official release would replace it, so it never reports one.
+        if (isBeta) {
+            this.hasUpdate = false;
+            if (showNoUpdateDialog) {
+                dialog.showMessageBox(this.window, {
+                    type: "info",
+                    title: "BlueBubbles Beta",
+                    message: "Update checks are off in the beta",
+                    detail: "BlueBubbles Beta is installed from your fork's beta builds, not from official releases."
+                });
+            }
+            return false;
+        }
+
         let releasesRes: AxiosResponse<any, any>;
 
         try {

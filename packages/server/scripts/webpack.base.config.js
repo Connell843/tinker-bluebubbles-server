@@ -1,4 +1,5 @@
 const path = require("path");
+const webpack = require("webpack");
 
 module.exports = {
     mode: "development",
@@ -19,5 +20,10 @@ module.exports = {
         }
     },
     devtool: "source-map",
-    plugins: []
+    plugins: [
+        // Which edition this build is (src/server/edition.ts). BB_EDITION=beta builds the beta, anything else stable
+        new webpack.DefinePlugin({
+            __BB_EDITION__: JSON.stringify(process.env.BB_EDITION === "beta" ? "beta" : "stable")
+        })
+    ]
 };
