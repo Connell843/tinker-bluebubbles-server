@@ -7,6 +7,8 @@ export type SavedAttachment = {
     transferName: string | null;
     mimeType: string | null;
     totalBytes: number | null;
+    // Only in API responses: whether the file was kept, so it can be fetched from /message/:guid/unsent/:attachmentGuid
+    saved?: boolean;
 };
 
 /**

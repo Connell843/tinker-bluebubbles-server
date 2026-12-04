@@ -525,6 +525,12 @@ export class HttpRoutes {
                         controller: MessageRouter.notify
                     },
                     {
+                        // The kept copy of an attachment of an unsent message (Keep Copies of Unsent Messages)
+                        method: HttpMethod.GET,
+                        path: ":guid/unsent/:attachmentGuid",
+                        controller: MessageRouter.unsentAttachment
+                    },
+                    {
                         method: HttpMethod.GET,
                         path: ":guid/embedded-media",
                         middleware: [...HttpRoutes.protected, PrivateApiMiddleware],

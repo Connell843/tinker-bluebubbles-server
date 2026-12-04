@@ -24,11 +24,12 @@ export const SaveUnsentMessagesField = ({ helpText }: SaveUnsentMessagesFieldPro
             <FormHelperText>
                 {helpText ?? (
                     <Text>
-                        When enabled, the server keeps a copy of each message as it arrives, so the text of a message
-                        that is later unsent can still be sent to your devices, even ones that were offline when it
-                        arrived. Copies of messages that aren't unsent are deleted after a day; copies of unsent
-                        messages are kept for {days} days. Turning this off deletes every copy. Requires macOS Ventura
-                        or newer.
+                        When enabled, the server keeps a copy of each message as it arrives, including its photos and
+                        other attachments (up to 500 MB each), so a message that is later unsent can still be sent to
+                        your devices, even ones that were offline when it arrived. Attachments are kept as clones,
+                        which take no extra disk space until Messages deletes the original. Copies of messages that
+                        aren't unsent are deleted after a day; copies of unsent messages are kept for {days} days.
+                        Turning this off deletes every copy. Requires macOS Ventura or newer.
                     </Text>
                 )}
             </FormHelperText>

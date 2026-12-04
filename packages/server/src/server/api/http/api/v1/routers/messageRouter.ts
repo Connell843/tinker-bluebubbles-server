@@ -691,6 +691,23 @@ export class MessageRouter {
         return new FileStream(ctx, fullPath, mimeType).send();
     }
 
+    /**
+     * The kept file of an attachment of a message that may since have been unsent (SavedMessageService). Apple deletes
+     * an unsent attachment's file, so this is the only copy left once that happens.
+     */
+    static async unsentAttachment(ctx: RouterContext, _: Next) {
+        const { guid: messageGuid, attachmentGuid } = ctx?.params ?? {};
+        if (isEmpty(messageGuid) || isEmpty(attachmentGuid)) {
+            throw new BadRequest({ error: "A message and attachment GUID are required!" });
+        }
+
+        const saved = await Server().savedMessages?.getSavedAttachment(messageGuid, attachmentGuid);
+        if (!saved) throw new NotFound({ error: "No kept copy of this attachment!" });
+
+        ctx.response.set("Content-Disposition", `inline; filename="${saved.name.replace(/["\\\r\n]/g, "_")}"`);
+        return new FileStream(ctx, saved.path, saved.mimeType).send();
+    }
+
     static async notify(ctx: RouterContext, _: Next) {
         const { guid: messageGuid } = ctx?.params ?? {};
 

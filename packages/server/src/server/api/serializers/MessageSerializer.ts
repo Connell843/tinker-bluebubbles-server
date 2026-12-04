@@ -115,7 +115,10 @@ export class MessageSerializer {
                         text: copy.text,
                         subject: copy.subject,
                         attributedBody: config.parseAttributedBody ? copy.attributedBody : null,
-                        attachments: copy.attachments,
+                        attachments: (copy.attachments ?? []).map(a => ({
+                            ...a,
+                            saved: Server().savedMessages.isAttachmentSaved(message.guid, a)
+                        })),
                         savedAt: copy.savedAt?.getTime() ?? null
                     };
                 }

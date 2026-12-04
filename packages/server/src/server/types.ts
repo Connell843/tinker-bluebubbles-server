@@ -88,7 +88,8 @@ export type UnsentContentResponse = {
     subject: string | null;
     // Same shape as MessageResponse.attributedBody; left out when the request doesn't parse attributed bodies
     attributedBody?: NodeJS.Dict<any>[] | null;
-    // What the attachments were; the files themselves aren't kept
+    // What the attachments were. Each one's `saved` says whether its file was kept, and so can be fetched from
+    // GET /api/v1/message/:guid/unsent/:attachmentGuid
     attachments: SavedAttachment[] | null;
     savedAt: number;
 };
