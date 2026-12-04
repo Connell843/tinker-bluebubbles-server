@@ -60,6 +60,9 @@ export type MessageResponse = {
     balloonBundleId: string | null;
     associatedMessageGuid: string | null;
     associatedMessageType: string | null;
+    // The emoji of an emoji tapback (type 2006/3006). macOS 14 and older don't store one, so it's only set where the
+    // server worked it out from the fallback text (see api/lib/reactions)
+    associatedMessageEmoji?: string | null;
     expressiveSendStyleId: string | null;
     timeExpressiveSendPlayed?: number | null;
     replyToGuid?: string | null;

@@ -8,6 +8,7 @@ import { DEFAULT_ATTACHMENT_CONFIG, DEFAULT_MESSAGE_CONFIG } from "./constants";
 import { HandleSerializer } from "./HandleSerializer";
 import type { MessageSerializerMultiParams, MessageSerializerSingleParams } from "./types";
 import { SavedMessageService } from "@server/services/savedMessageService";
+import { applyFallbackReactions } from "@server/api/lib/reactions/FallbackReactionResolver";
 
 export class MessageSerializer {
     static async serialize({
@@ -120,6 +121,9 @@ export class MessageSerializer {
                 }
             }
         }
+
+        // Emoji tapbacks this Mac only got as text ("Reacted 🤰 to “…”") are served as real tapbacks on their message
+        await applyFallbackReactions(messages, messageResponses);
 
         if (config.enforceMaxSize) {
             const strData = JSON.stringify(messageResponses);
