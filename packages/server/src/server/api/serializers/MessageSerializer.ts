@@ -7,6 +7,8 @@ import { ChatSerializer } from "./ChatSerializer";
 import { DEFAULT_ATTACHMENT_CONFIG, DEFAULT_MESSAGE_CONFIG } from "./constants";
 import { HandleSerializer } from "./HandleSerializer";
 import type { MessageSerializerMultiParams, MessageSerializerSingleParams } from "./types";
+import { SavedMessageService } from "@server/services/savedMessageService";
+import { applyFallbackReactions } from "@server/api/lib/reactions/FallbackReactionResolver";
 
 export class MessageSerializer {
     static async serialize({
@@ -97,6 +99,34 @@ export class MessageSerializer {
                 }
             }
         }
+
+        // An unsent message's text and body are gone from chat.db, so attach the copy the server kept of it.
+        // Not for push payloads, which have to fit in 4KB: the client gets it on its next fetch or sync.
+        if (!isForNotification && Server().savedMessages) {
+            const unsent = messages
+                .map((message, index) => ({ message, index }))
+                .filter(({ message }) => message && SavedMessageService.isUnsent(message));
+            if (isNotEmpty(unsent)) {
+                const copies = await Server().savedMessages.getCopies(unsent.map(({ message }) => message.guid));
+                for (const { message, index } of unsent) {
+                    const copy = copies.get(message.guid);
+                    if (!copy) continue;
+                    messageResponses[index].unsentContent = {
+                        text: copy.text,
+                        subject: copy.subject,
+                        attributedBody: config.parseAttributedBody ? copy.attributedBody : null,
+                        attachments: (copy.attachments ?? []).map(a => ({
+                            ...a,
+                            saved: Server().savedMessages.isAttachmentSaved(message.guid, a)
+                        })),
+                        savedAt: copy.savedAt?.getTime() ?? null
+                    };
+                }
+            }
+        }
+
+        // Emoji tapbacks this Mac only got as text ("Reacted 🤰 to “…”") are served as real tapbacks on their message
+        await applyFallbackReactions(messages, messageResponses);
 
         if (config.enforceMaxSize) {
             const strData = JSON.stringify(messageResponses);

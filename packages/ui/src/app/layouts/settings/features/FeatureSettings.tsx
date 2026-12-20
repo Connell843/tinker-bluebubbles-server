@@ -21,6 +21,7 @@ import { StartDelayField } from 'app/components/fields/StartDelayField';
 import { LandingPageField } from 'app/components/fields/LandingPageField';
 import { OpenFindMyOnStartupField } from 'app/components/fields/OpenFindMyOnStartupField';
 import { AutoLockMacField } from 'app/components/fields/AutoLockMacField';
+import { SaveUnsentMessagesField } from 'app/components/fields/SaveUnsentMessagesField';
 
 
 export const FeatureSettings = (): JSX.Element => {
@@ -39,6 +40,8 @@ export const FeatureSettings = (): JSX.Element => {
                 <StartMinimizedField />
                 <Spacer />
                 <AutoLockMacField />
+                <Spacer />
+                <SaveUnsentMessagesField />
                 <Spacer />
                 <DockBadgeField />
                 <Spacer />

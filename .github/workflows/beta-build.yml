@@ -1,0 +1,100 @@
+name: Beta Server Build
+
+# Builds "BlueBubbles Beta" (BB_EDITION=beta, see packages/server/src/server/edition.ts): a separate app from the
+# stable server, with its own name, bundle ID, data folder and default port (1235), and no update checks. Meant to
+# run beside the stable server, normally in a second macOS user so it gets its own Messages and Private API.
+#
+# Unsigned (no certificate or secrets needed), built on an Intel runner for Intel Macs, and uploaded as a zip of the
+# .app. Runs on every push to a claude/ branch, and by hand from the Actions tab once this file is on the default
+# branch.
+
+on:
+  push:
+    branches:
+      - "claude/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a build still running.
+concurrency:
+  group: beta-server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The last Intel macOS image; the 2018 MacBook Air this is for is Intel.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      BB_EDITION: beta
+      # Don't look for a signing certificate: beta builds are unsigned
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Setup Node.js 20.11
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.11"
+
+      # Also rebuilds the server's native modules for Electron (its postinstall)
+      - name: Install dependencies
+        run: npm install
+
+      # The UI is built into the server's dist folder. CI=false so existing lint warnings don't fail the build.
+      - name: Build UI
+        env:
+          CI: "false"
+        run: npm run build-ui
+
+      - name: Build server (beta)
+        working-directory: packages/server
+        run: |
+          npm run build
+          npx electron-builder build --mac --publish never --config ./scripts/electron-builder-config.js
+
+      # Uploads electron-builder's zip rather than the .app folder: an Electron app relies on symlinks inside its
+      # frameworks, which the artifact upload would flatten. (The download is a zip holding this zip.)
+      - name: Collect app
+        id: collect
+        run: |
+          # A glob array rather than mapfile, which macOS's bash 3.2 doesn't have
+          shopt -s nullglob
+          found=(packages/server/releases/*.zip)
+          if [ "${#found[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one zip, found ${#found[@]}: ${found[*]}"
+            ls -la packages/server/releases || true
+            exit 1
+          fi
+          branch="${GITHUB_REF_NAME//\//-}"
+          name="BlueBubbles-Beta-${branch}-${GITHUB_SHA::7}"
+          mkdir -p out
+          cp "${found[0]}" "out/${name}.zip"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ${name}.zip"
+            echo ""
+            echo "Installs as **BlueBubbles Beta**, separate from the stable server (port 1235 by default)."
+            echo ""
+            echo "- branch: \`${GITHUB_REF_NAME}\`"
+            echo "- commit: \`${GITHUB_SHA::7}\`"
+            echo "- size: $(du -h "out/${name}.zip" | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.collect.outputs.name }}
+          path: out/${{ steps.collect.outputs.name }}.zip
+          retention-days: 14

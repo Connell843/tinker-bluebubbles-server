@@ -1,3 +1,5 @@
+import { defaultSocketPort, isBeta } from "@server/edition";
+
 
 export enum AutoStartMethods {
     None = "none",
@@ -14,7 +16,8 @@ export enum ProxyServices {
     LanURL = "lan-url"
 }
 
-export const DEFAULT_SOCKET_PORT = 1234;
+// 1234 for the stable edition; the beta edition defaults to 1235 so both can run on one Mac
+export const DEFAULT_SOCKET_PORT = defaultSocketPort;
 export const DEFAULT_DB_ITEMS: { [key: string]: () => any } = {
     tutorial_is_done: () => 0,
     socket_port: () => DEFAULT_SOCKET_PORT,
@@ -33,7 +36,8 @@ export const DEFAULT_DB_ITEMS: { [key: string]: () => any } = {
     hide_dock_icon: () => 0,
     last_fcm_restart: () => 0,
     start_via_terminal: () => 0,
-    check_for_updates: () => 1,
+    // The beta edition never checks: the only updates it would find are official releases, which aren't the beta
+    check_for_updates: () => (isBeta ? 0 : 1),
     auto_install_updates: () => 0,
     enable_private_api: () => 0,
     enable_ft_private_api: () => 0,
@@ -56,4 +60,7 @@ export const DEFAULT_DB_ITEMS: { [key: string]: () => any } = {
     landing_page_path: () => "",
     open_findmy_on_startup: () => 1,
     auto_lock_mac: () => 0,
+    // Keep a copy of each message so it can still be read after it is unsent (SavedMessageService)
+    save_unsent_messages: () => 1,
+    saved_unsent_days: () => 30,
 };

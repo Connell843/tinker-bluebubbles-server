@@ -1,6 +1,6 @@
 // NOTE: All paths are relative to the package.json that will be loading this configuration file.
 // Making them relative to the scripts folder will break the commands
-module.exports = {
+const config = {
     "productName": "BlueBubbles",
     "appId": "com.BlueBubbles.BlueBubbles-Server",
     "npmRebuild": true,
@@ -60,3 +60,21 @@ module.exports = {
     },
     // "afterSign": "./scripts/notarize.js"
 };
+
+// BB_EDITION=beta builds "BlueBubbles Beta": its own name and bundle ID (both must match src/server/edition.ts), so
+// macOS treats it as a separate app from the stable server, unsigned (there's no certificate for test builds), for
+// Intel Macs only, as a zip of the .app, and with nothing to publish.
+if (process.env.BB_EDITION === "beta") {
+    config.productName = "BlueBubbles Beta";
+    config.appId = "com.BlueBubbles.BlueBubbles-Server.beta";
+    config.mac = {
+        ...config.mac,
+        publish: null,
+        target: [{ target: "zip", arch: ["x64"] }],
+        identity: null,
+        hardenedRuntime: false,
+        artifactName: "BlueBubbles-Beta-${version}-${arch}.${ext}"
+    };
+}
+
+module.exports = config;

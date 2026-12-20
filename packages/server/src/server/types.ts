@@ -1,4 +1,5 @@
 import { NSAttributedString } from "node-typedstream";
+import type { SavedAttachment } from "@server/databases/server/entity/SavedMessage";
 
 export type ServerMetadataResponse = {
     computer_id: string;
@@ -59,6 +60,9 @@ export type MessageResponse = {
     balloonBundleId: string | null;
     associatedMessageGuid: string | null;
     associatedMessageType: string | null;
+    // The emoji of an emoji tapback (type 2006/3006). macOS 14 and older don't store one, so it's only set where the
+    // server worked it out from the fallback text (see api/lib/reactions)
+    associatedMessageEmoji?: string | null;
     expressiveSendStyleId: string | null;
     timeExpressiveSendPlayed?: number | null;
     replyToGuid?: string | null;
@@ -75,6 +79,19 @@ export type MessageResponse = {
     didNotifyRecipient?: boolean;
     shareStatus?: number | null;
     shareDirection?: number | null;
+    // Only on a message that has been unsent, when the server kept a copy of it beforehand (SavedMessageService)
+    unsentContent?: UnsentContentResponse | null;
+};
+
+export type UnsentContentResponse = {
+    text: string | null;
+    subject: string | null;
+    // Same shape as MessageResponse.attributedBody; left out when the request doesn't parse attributed bodies
+    attributedBody?: NodeJS.Dict<any>[] | null;
+    // What the attachments were. Each one's `saved` says whether its file was kept, and so can be fetched from
+    // GET /api/v1/message/:guid/unsent/:attachmentGuid
+    attachments: SavedAttachment[] | null;
+    savedAt: number;
 };
 
 export type HandleResponse = {

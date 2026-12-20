@@ -52,6 +52,10 @@ export class MessagePoller extends IMessagePoller {
             (e.didNotifyRecipient ?? false)
         ));
 
+        // Keep a copy of each message's content while it still has some, so it can be served after an unsend.
+        // This runs on every poll, the startup one that only seeds the cache included.
+        await Server().savedMessages?.observe(entries);
+
         // Handle group changes
         const groupChangeEntries = entries.filter(e => isEmpty(e.text) && [1, 2, 3].includes(e.itemType));
         results = results.concat(this.handleGroupChanges(groupChangeEntries));

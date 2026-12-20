@@ -13,11 +13,12 @@ import { isEmpty, safeTrim } from "@server/helpers/utils";
 import { AppWindow } from "@windows/AppWindow";
 import { AppTray } from "@trays/AppTray";
 import { getLogger } from "@server/lib/logging/Loggable";
+import { applyUserDataPath, editionName } from "@server/edition";
 
 app.commandLine.appendSwitch("in-process-gpu");
 
-// Patch in original user data directory
-app.setPath("userData", app.getPath("userData").replace("@bluebubbles/server", "bluebubbles-server"));
+// Patch in original user data directory (the beta edition gets its own)
+applyUserDataPath(app);
 
 // Load the config file
 let cfg = {};
@@ -37,7 +38,7 @@ const log = getLogger("Main");
 // Only 1 instance is allowed
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
-    console.error("BlueBubbles is already running! Quiting...");
+    console.error(`${editionName} is already running! Quiting...`);
     app.exit(0);
 } else {
     app.on("second-instance", (_, __, ___) => {

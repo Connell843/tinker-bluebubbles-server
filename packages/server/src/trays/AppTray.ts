@@ -1,6 +1,7 @@
 import { autoUpdater } from "electron-updater";
 import { Server } from "@server";
 import { FileSystem } from "@server/fileSystem";
+import { editionName } from "@server/edition";
 import { Tray } from ".";
 import { SERVER_UPDATE_DOWNLOADING } from "@server/events";
 import { Menu, nativeTheme, Tray as ElectronTray, app } from "electron";
@@ -49,7 +50,7 @@ export class AppTray extends Tray {
 
         try {
             this.instance = new ElectronTray(iconPath);
-            this.instance.setToolTip("BlueBubbles");
+            this.instance.setToolTip(editionName);
             this.instance.setContextMenu(this.buildMenu());
 
             // Rebuild the this.instance each time it's clicked
@@ -88,7 +89,7 @@ export class AppTray extends Tray {
 
         return Menu.buildFromTemplate([
             {
-                label: `BlueBubbles Server v${app.getVersion()}`,
+                label: `${editionName} Server v${app.getVersion()}`,
                 enabled: false
             },
             {
