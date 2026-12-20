@@ -63,4 +63,7 @@ export const DEFAULT_DB_ITEMS: { [key: string]: () => any } = {
     // Keep a copy of each message so it can still be read after it is unsent (SavedMessageService)
     save_unsent_messages: () => 1,
     saved_unsent_days: () => 30,
+    // Record when someone types in a chat but sends nothing within this many minutes (TypingTrackerService)
+    track_abandoned_typing: () => 1,
+    abandoned_typing_minutes: () => 5,
 };

@@ -12,6 +12,7 @@ import { WebhookService } from "./webhookService";
 import { ScheduledMessagesService } from "./scheduledMessagesService";
 import { OauthService } from "./oauthService";
 import { SavedMessageService } from "./savedMessageService";
+import { TypingTrackerService } from "./typingTrackerService";
 
 export {
     FCMService,
@@ -27,5 +28,6 @@ export {
     WebhookService,
     ScheduledMessagesService,
     OauthService,
-    SavedMessageService
+    SavedMessageService,
+    TypingTrackerService
 };

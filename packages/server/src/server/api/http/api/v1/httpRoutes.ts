@@ -300,6 +300,12 @@ export class HttpRoutes {
                         controller: ChatRouter.query
                     },
                     {
+                        // Times someone typed in the chat and then sent nothing (Typing Tracker)
+                        method: HttpMethod.GET,
+                        path: ":guid/typing/abandoned",
+                        controller: ChatRouter.getAbandonedTyping
+                    },
+                    {
                         method: HttpMethod.GET,
                         path: ":guid/message",
                         validators: [ChatValidator.validateGetMessages],

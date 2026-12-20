@@ -63,6 +63,18 @@ export class ChatRouter {
         return new Success(ctx, { data: res }).send();
     }
 
+    /** Times someone in the chat typed and then sent nothing (TypingTrackerService), newest first. */
+    static async getAbandonedTyping(ctx: RouterContext, _: Next) {
+        const { guid } = ctx.params;
+        const after = Number(ctx.request.query?.after ?? 0);
+        const limit = Number(ctx.request.query?.limit ?? 50);
+        const data = (await Server().typingTracker?.getForChat(guid, {
+            after: Number.isFinite(after) ? after : 0,
+            limit: Number.isFinite(limit) ? limit : 50
+        })) ?? [];
+        return new Success(ctx, { data }).send();
+    }
+
     static async getMessages(ctx: RouterContext, _: Next) {
         const withQuery = parseWithQuery(ctx?.request?.query?.with);
         const withAttachments = arrayHasOne(withQuery, ["attachment", "attachments"]);

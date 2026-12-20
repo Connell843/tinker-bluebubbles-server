@@ -22,6 +22,7 @@ import { LandingPageField } from 'app/components/fields/LandingPageField';
 import { OpenFindMyOnStartupField } from 'app/components/fields/OpenFindMyOnStartupField';
 import { AutoLockMacField } from 'app/components/fields/AutoLockMacField';
 import { SaveUnsentMessagesField } from 'app/components/fields/SaveUnsentMessagesField';
+import { TrackAbandonedTypingField } from 'app/components/fields/TrackAbandonedTypingField';
 
 
 export const FeatureSettings = (): JSX.Element => {
@@ -42,6 +43,8 @@ export const FeatureSettings = (): JSX.Element => {
                 <AutoLockMacField />
                 <Spacer />
                 <SaveUnsentMessagesField />
+                <Spacer />
+                <TrackAbandonedTypingField />
                 <Spacer />
                 <DockBadgeField />
                 <Spacer />

@@ -15,6 +15,8 @@ export const GROUP_ICON_REMOVED = "group-icon-removed";
 export const CHAT_READ_STATUS_CHANGED = "chat-read-status-changed";
 export const HELLO_WORLD = "hello-world";
 export const TYPING_INDICATOR = "typing-indicator";
+// Someone typed in a chat and then sent nothing (TypingTrackerService)
+export const TYPING_ABANDONED = "typing-abandoned";
 export const SERVER_UPDATE = "server-update";
 export const SERVER_UPDATE_DOWNLOADING = "server-update-downloading";
 export const SERVER_UPDATE_INSTALLING = "server-update-installing";

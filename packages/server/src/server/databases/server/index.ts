@@ -13,12 +13,14 @@ import {
     Contact,
     ContactAddress,
     ScheduledMessage,
-    SavedMessage
+    SavedMessage,
+    AbandonedTyping
 } from "./entity";
 import { DEFAULT_DB_ITEMS } from "./constants";
 import { ContactTables1654432080899 } from "./migrations/1654432080899-ContactTables";
 import { ScheduledMessageTable1665083072000 } from "./migrations/1665083072000-ScheduledMessageTable";
 import { SavedMessageTable1795746925407 } from "./migrations/1795746925407-SavedMessageTable";
+import { AbandonedTypingTable1797804781135 } from "./migrations/1797804781135-AbandonedTypingTable";
 
 export type ServerConfig = { [key: string]: Date | string | boolean | number };
 export type ServerConfigChange = { prevConfig: ServerConfig; nextConfig: ServerConfig };
@@ -54,11 +56,23 @@ export class ServerRepository extends EventEmitter {
             name: "config",
             type: "better-sqlite3",
             database: dbPath,
-            entities: [Config, Alert, Device, Queue, Webhook, Contact, ContactAddress, ScheduledMessage, SavedMessage],
+            entities: [
+                Config,
+                Alert,
+                Device,
+                Queue,
+                Webhook,
+                Contact,
+                ContactAddress,
+                ScheduledMessage,
+                SavedMessage,
+                AbandonedTyping
+            ],
             migrations: [
                 ContactTables1654432080899,
                 ScheduledMessageTable1665083072000,
-                SavedMessageTable1795746925407
+                SavedMessageTable1795746925407,
+                AbandonedTypingTable1797804781135
             ],
             migrationsRun: !shouldSync,
             migrationsTableName: "migrations",
@@ -134,6 +148,13 @@ export class ServerRepository extends EventEmitter {
      */
     savedMessages() {
         return this.db.getRepository(SavedMessage);
+    }
+
+    /**
+     * Get the abandoned typing repo (times someone typed but didn't send)
+     */
+    abandonedTyping() {
+        return this.db.getRepository(AbandonedTyping);
     }
 
     private async loadConfig() {

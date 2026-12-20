@@ -7,5 +7,17 @@ import { Contact } from "./Contact";
 import { ContactAddress } from "./ContactAddress";
 import { ScheduledMessage } from "./ScheduledMessage";
 import { SavedMessage } from "./SavedMessage";
+import { AbandonedTyping } from "./AbandonedTyping";
 
-export { Config, Alert, Device, Queue, Webhook, Contact, ContactAddress, ScheduledMessage, SavedMessage };
+export {
+    Config,
+    Alert,
+    Device,
+    Queue,
+    Webhook,
+    Contact,
+    ContactAddress,
+    ScheduledMessage,
+    SavedMessage,
+    AbandonedTyping
+};

@@ -56,6 +56,9 @@ export class MessagePoller extends IMessagePoller {
         // This runs on every poll, the startup one that only seeds the cache included.
         await Server().savedMessages?.observe(entries);
 
+        // A message from someone ends their typing session as sent
+        Server().typingTracker?.observeMessages(entries);
+
         // Handle group changes
         const groupChangeEntries = entries.filter(e => isEmpty(e.text) && [1, 2, 3].includes(e.itemType));
         results = results.concat(this.handleGroupChanges(groupChangeEntries));

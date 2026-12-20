@@ -16,6 +16,9 @@ export class PrivateApiTypingEventHandler implements PrivateApiEventHandler {
         // Ignore typing events from group chats (they aren't "proper")
         if (guid.includes(";+;")) return;
 
+        // Every signal goes to the typing tracker, before the de-duplication below drops repeats
+        Server().typingTracker?.onTypingEvent(guid, data.event);
+
         // If the guid hasn't been seen before, we should emit the event
         const now = new Date().getTime();
         if (!Object.keys(this.cache).includes(guid)) {
