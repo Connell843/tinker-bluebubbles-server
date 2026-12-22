@@ -1,8 +1,9 @@
 name: Build-BlueBubbles-Server
 
+# Manual only (Actions tab -> Run workflow). It publishes a signed release and needs Apple signing secrets this fork
+# doesn't have, so running it on every push to master only ever failed. Beta builds are beta-build.yml.
 on:
-  push:
-    branches: [ master ]
+  workflow_dispatch:
 
 jobs:
   build:
